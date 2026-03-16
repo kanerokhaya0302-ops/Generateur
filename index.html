@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CVPro — Générateur de CV</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<link rel="stylesheet" href="style.css">
+  
+</head>
+<body>
+
+<header>
+  <div class="logo">CV<span>Pro</span></div>
+  <div class="header-actions">
+    <button class="btn btn-secondary" onclick="resetForm()">🔄 Réinitialiser</button>
+    <button class="btn btn-primary" onclick="exportPDF()">📄 Exporter PDF</button>
+  </div>
+</header>
+
+<div class="app-container">
+
+  <!-- FORM PANEL -->
+  <div class="form-panel">
+    <div class="form-tabs">
+      <button class="form-tab active" onclick="showTab('tab-info', this)">👤 Infos</button>
+      <button class="form-tab" onclick="showTab('tab-experience', this)">💼 Expériences</button>
+      <button class="form-tab" onclick="showTab('tab-education', this)">🎓 Formation</button>
+      <button class="form-tab" onclick="showTab('tab-skills', this)">⚡ Compétences</button>
+      <button class="form-tab" onclick="showTab('tab-interests', this)">❤️ Intérêts</button>
+      <button class="form-tab" onclick="showTab('tab-template', this)">🎨 Modèle</button>
+    </div>
+
+    <!-- INFORMATIONS PERSONNELLES -->
+    <div id="tab-info" class="tab-content active">
+      <div class="section-title">Informations Personnelles</div>
+
+      <div class="form-group">
+        <label>Prénom & Nom <span class="required">*</span></label>
+        <input type="text" id="fullName" class="form-control" placeholder="Ex: Moussa Diallo"
+          oninput="updateCV(); validateField(this, 'name')">
+        <div class="error-msg" id="err-fullName">Le nom complet est obligatoire.</div>
+      </div>
+
+      <div class="form-group">
+        <label>Titre / Poste <span class="required">*</span></label>
+        <input type="text" id="jobTitle" class="form-control" placeholder="Ex: Développeur Web Junior" oninput="updateCV()">
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Email <span class="required">*</span></label>
+          <input type="email" id="email" class="form-control" placeholder="ex@email.com"
+            oninput="updateCV(); validateEmail(this)">
+          <div class="error-msg" id="err-email">Email invalide.</div>
+        </div>
+        <div class="form-group">
+          <label>Téléphone <span class="required">*</span></label>
+          <input type="text" id="phone" class="form-control" placeholder="77 XXX XX XX"
+            oninput="updateCV(); validatePhone(this)">
+          <div class="error-msg" id="err-phone">Format sénégalais requis (7X XXX XX XX).</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Adresse</label>
+        <input type="text" id="address" class="form-control" placeholder="Ex: Dakar, Sénégal" oninput="updateCV()">
+      </div>
+
+      <div class="form-group">
+        <label>LinkedIn / Site web</label>
+        <input type="text" id="website" class="form-control" placeholder="linkedin.com/in/votrenom" oninput="updateCV()">
+      </div>
+
+      <div class="form-group">
+        <label>Mot de passe (compte) <span class="required">*</span></label>
+        <input type="password" id="password" class="form-control" placeholder="Min. 6 caractères"
+          oninput="validatePassword(this)">
+        <div class="error-msg" id="err-password">Le mot de passe doit contenir au moins 6 caractères.</div>
+      </div>
+
+      <div class="form-group">
+        <label>Résumé / Profil</label>
+        <textarea id="summary" class="form-control" placeholder="Décrivez-vous en quelques lignes..." oninput="updateCV()"></textarea>
+      </div>
+    </div>
+
+    <!-- EXPERIENCES -->
+    <div id="tab-experience" class="tab-content">
+      <div class="section-title">Expériences Professionnelles</div>
+      <div id="experience-list"></div>
+      <button class="btn btn-add" onclick="addItem('experience')">+ Ajouter une expérience</button>
+    </div>
+
+    <!-- EDUCATION -->
+    <div id="tab-education" class="tab-content">
+      <div class="section-title">Formation Académique</div>
+      <div id="education-list"></div>
+      <button class="btn btn-add" onclick="addItem('education')">+ Ajouter une formation</button>
+    </div>
+
+    <!-- COMPETENCES -->
+    <div id="tab-skills" class="tab-content">
+      <div class="section-title">Compétences</div>
+      <div id="skills-list"></div>
+      <button class="btn btn-add" onclick="addItem('skill')">+ Ajouter une compétence</button>
+    </div>
+
+    <!-- INTERETS -->
+    <div id="tab-interests" class="tab-content">
+      <div class="section-title">Centres d'Intérêt</div>
+      <div id="interests-list"></div>
+      <button class="btn btn-add" onclick="addItem('interest')">+ Ajouter un intérêt</button>
+    </div>
+
+    <!-- TEMPLATE -->
+    <div id="tab-template" class="tab-content">
+      <div class="section-title">Choisir un Modèle</div>
+      <div class="template-grid">
+        <div class="template-card selected" onclick="selectTemplate('classic', this)">
+          <div class="template-preview classic">🏛️</div>
+          <div class="template-name">Classique</div>
+          <div style="font-size:11px;color:var(--gray);margin-top:4px;">Professionnel & élégant</div>
+        </div>
+        <div class="template-card" onclick="selectTemplate('modern', this)">
+          <div class="template-preview modern">✨</div>
+          <div class="template-name">Moderne</div>
+          <div style="font-size:11px;color:var(--gray);margin-top:4px;">Créatif & coloré</div>
+        </div>
+      </div>
+      <p style="font-size:13px;color:var(--gray);line-height:1.6;">
+        Choisissez le modèle qui correspond le mieux à votre secteur.
+        Vos données sont conservées lors du changement de modèle.
+      </p>
+    </div>
+  </div>
+
+  <!-- PREVIEW PANEL -->
+  <div class="preview-panel">
+    <div class="preview-controls">
+      <span class="preview-label">📋 Aperçu en temps réel</span>
+      <button class="btn btn-pdf" onclick="exportPDF()">⬇️ Télécharger PDF</button>
+    </div>
+    <div id="cv-document" class="cv-classic"></div>
+  </div>
+
+</div>
+
+<div class="save-indicator" id="save-indicator">✅ Sauvegardé</div>
+
+<script src="script.js"></script>
+</body>
+</html>
